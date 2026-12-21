@@ -1,132 +1,103 @@
-HOMEZZZ – Unified Smart Home Ecosystem
+# Jarvis Home
 
-One App. Multiple Devices. One Connected Home.
+A local AI assistant you open on your phone. It runs on your Windows PC, so nothing leaves your home.
 
-HOMEZZZ is an all-in-one smart home ecosystem designed to bring devices from different brands under a single control platform.
+```
+Phone / any device on your Wi-Fi  -->  Jarvis Home (this PC, port 8080)  -->  Ollama   (the AI, stays on localhost)
+                                                                          -->  HOMEZZZ  (your ESP8266 relay board)
+                                                                          -->  LG TV    (local webOS control)
+```
 
-Today, smart home devices often require separate applications for controlling lights, appliances, televisions, and other connected devices. HOMEZZZ aims to solve this fragmentation by bringing home automation, television control, and local AI assistance together in one Android application.
+You can type "turn on the fan", "run the fan for 30 minutes", "TV volume 20" or "open Netflix". The page also has a Switches tab (tap-to-toggle) and a TV remote.
 
-The project combines embedded systems, Android development, local AI, and network communication to create a unified smart home experience.
+## 1. Start it
 
-✨ Key Features
+1. Install **Python 3.10 or newer** from python.org (tick "Add python.exe to PATH"). 3.12+ is best.
+2. Install **Ollama**, then in a terminal: `ollama pull qwen3:4b`
+3. Double-click **run.bat**. The first run installs what it needs (about a minute).
+4. The window shows a **web address**, a **QR code** and a **6-digit PIN**. Scan the QR code with your phone, or type the address. Enter the PIN.
+5. Windows will ask about the firewall the first time. Allow **Private networks**. If the phone can't open the page, run this once in an Administrator terminal:
+   `netsh advfirewall firewall add rule name="Jarvis Home" dir=in action=allow protocol=TCP localport=8080 profile=private`
+   Also check that your home Wi-Fi is set to **Private** in Windows (Settings, Network, Wi-Fi, your network).
 
-🏠 Smart Home Automation
-- ESP8266-based 6-channel relay controller.
-- Individual appliance control.
-- Master ON/OFF control.
-- Custom appliance names.
-- Countdown timers.
-- Weekly schedules.
-- Automation runs directly on the ESP8266 without requiring the AI server to remain online.
+Tip: tap the browser menu and choose "Add to Home screen" for an app-style icon.
 
-📺 LG Smart TV Control
-- Local Wi-Fi communication with compatible LG webOS TVs.
-- Navigation, OK, Back and Home controls.
-- Volume and mute control.
-- Launch supported TV applications.
-- Input selection and media controls.
-- Wake-on-LAN support for compatible TV configurations.
+## 2. Connecting to HOMEZZZ (router only)
 
-🤖 Local AI Assistant
-- Powered by Ollama and a locally hosted language model.
-- Natural-language interaction through the Android application.
-- Understands home automation requests.
-- Can create, manage and delete appliance schedules.
-- General AI chat through the local PC server.
-- No cloud AI API required.
+The board, your phone, the PC running Jarvis Home and the AI all sit on the same home router. There is no Homezzz hotspot.
 
-📱 All-in-One Android Application
-- Smart appliance control.
-- Automation and scheduling.
-- LG TV remote.
-- AI chat interface.
-- Centralized network configuration.
+1. Open `firmware/HOMEZZZ_router/HOMEZZZ_router.ino` in Arduino IDE (board: NodeMCU 1.0).
+2. Set `HOME_SSID` and `HOME_PASS` to your router (2.4 GHz only). Upload.
+3. Open the Serial Monitor at 115200. It prints `Router connected. IP: 192.168.x.x`.
+4. In your router, reserve that IP for the board (DHCP reservation) so it never changes.
+5. **AI:** copy `config.env.example` to `config.env`, set `HOMEZZZ_URL=http://192.168.x.x`, restart Jarvis Home.
+6. **Phone app:** rebuild the app from `android-app-changes/` (see its README), connect the phone to the router Wi-Fi, open Settings, type the IP into "Controller address", Save.
 
-🛠️ Technology Stack
+Safety net: if the board cannot join the router for 60 s (wrong password, router off) it opens a temporary `Homezzz` hotspot (password `home12345`, address 192.168.4.1) so you can fix it, and turns it off by itself once the router connects. Set `FALLBACK_AP = false` in the sketch for strictly router-only.
 
-| Component | Technology |
+The server also sets the board's clock (it has no battery clock), so your schedules fire on time even when the Android app isn't open.
+
+## 3. Connecting your LG TV
+
+The LG ThinQ cloud API doesn't support TVs, so this doesn't use ThinQ. It uses the same local connection LG's remote apps use. Your TV can still be in ThinQ as well.
+
+1. Turn the TV on, on the same Wi-Fi as the PC.
+2. Open the **TV** tab. Tap **Find my TV**, or type the TV's IP (TV Settings, Network, your Wi-Fi, Advanced).
+3. Tap **Save and connect**, then choose **Yes/Accept** on the TV screen. You only do this once.
+4. To turn the TV **on** from the app, enable it on the TV: Settings, General, Devices (or External Devices), **TV On With Mobile**, **Turn on via Wi-Fi**. The TV must stay plugged in. Give it a fixed IP in your router.
+
+## 4. Things to say
+
+| Say | What happens |
 |---|---|
-| Android application | Kotlin, Jetpack Compose |
-| Home automation | ESP8266 |
-| Firmware development | Arduino IDE, C++ |
-| AI backend | Python |
-| AI inference | Ollama |
-| Language model | Qwen 3 4B |
-| TV integration | LG webOS local control |
-| Communication | HTTP, Wi-Fi, TCP/IP |
+| turn on the fan / switch off heater | instant, no AI needed |
+| turn off everything | all six relays off |
+| what's on? | lists every appliance |
+| run the fan for 30 minutes | AI uses the timer (on now, off in 30 min) |
+| turn off the bedroom light in 10 minutes | AI uses the timer |
+| turn the light on at 7 pm every day / turn everything off at 11 pm | AI saves a schedule on the controller (keeps working with the PC off) |
+| list my schedules / delete schedule 2 | shows or removes schedules |
+| tv volume down / mute / set volume 25 | instant |
+| open Netflix / switch to HDMI 2 | AI picks the TV app or input |
 
-🏗️ System Architecture
+Simple commands skip the AI, so they answer immediately. Anything else goes to the model, which can only call a short fixed list of actions (switch an appliance, set a timer, control the TV). It cannot run commands or touch files.
 
+## 5. Security
 
-             ANDROID APPLICATION
-                     |
-        +------------+------------+
-        |            |            |
-     HOME         LG TV        AI CHAT
-  AUTOMATION     CONTROL          |
-        |            |            |
-        v            v            v
-     ESP8266       LG TV       PYTHON SERVER
-   CONTROLLER   (webOS)             |
-        |                         Ollama
-        |                       Local LLM
-        v
-   RELAY MODULES
-        |
-   HOME APPLIANCES
+- Everything needs the PIN. Wrong guesses lock that device out for a while.
+- The page uses plain HTTP, so keep this on your home network. **Do not port-forward it to the internet.** For use away from home, install Tailscale on the PC and phone instead.
+- Ollama is never exposed. Only this server is reachable from the network.
+- The browser's microphone only works on HTTPS, so voice input isn't included. Your phone keyboard's mic button works fine in the text box.
+- Forgot the PIN? Look in `data/auth.json`, or set `ACCESS_PIN` in `config.env`.
 
-       All connected through
-          LOCAL Wi-Fi
+## 6. Settings (`config.env`)
 
+See `config.env.example`: model, how long the model stays in VRAM, the HOMEZZZ address, PIN and port. The model can also be switched in the page's Settings.
 
-🔌 How It Works
+## 7. Troubleshooting
 
-Home Automation: The Android application communicates directly with the ESP8266 over the local Wi-Fi network. Timers and weekly schedules are stored on the controller and can operate independently of the PC.
+| Problem | Fix |
+|---|---|
+| Phone can't open the page | Same Wi-Fi? Firewall rule above. Wi-Fi set to Private. Some routers have "client isolation" or a guest network that blocks devices from each other: turn it off. |
+| "I can't reach Ollama" | Start Ollama. Check `ollama list` shows your model. |
+| "model isn't installed" | `ollama pull qwen3:4b` |
+| Slow first reply | The model is loading into VRAM. It stays loaded for `KEEP_ALIVE`. |
+| "Can't reach the controller" | See section 2. Open the board's address in the PC's browser: it should say "HOMEZZZ controller online". |
+| TV tab says off or unreachable | TV off, or its IP changed. Tap Connect. Give the TV a fixed IP. |
+| Pairing was declined | Tap Connect again and press Yes on the TV quickly. |
 
-TV Control: The application communicates directly with a compatible LG webOS television over the local network.
+## Files
 
-AI Assistant:The Android application communicates with a Python server running on a PC. The server uses Ollama to process natural-language requests and interact with supported home automation and TV functions.
+```
+run.bat                      start here
+server.py                    web server and login
+assistant.py                 the AI brain and its few allowed actions
+home.py                      HOMEZZZ client
+tv.py                        LG TV client
+static/index.html            the phone page
+firmware/HOMEZZZ_wifi/       your sketch plus home Wi-Fi support
+config.env.example           settings template
+data/                        created on first run (PIN, TV pairing)
+```
 
-🎯 Project Vision
-
-The long-term vision of HOMEZZZ is to create a unified smart home platform that can communicate with devices from different manufacturers without requiring users to switch between multiple applications.
-
-I want to expand the system to support more smart device brands, protocols, and automation platforms while keeping AI processing local and giving users greater control over their data.
-
-🚀 Current Development Status
-
-HOMEZZZ is an evolving prototype.
-
-The project brings together:
-- ESP8266-based home automation.
-- Android-based unified control.
-- LG webOS TV integration.
-- Local AI using Ollama.
-
-Hardware compatibility, Android builds, and integrations should be validated on the target devices before deployment.
-
-🔐 Privacy and Connectivity
-
-- AI inference runs locally through Ollama.
-- Device communication is designed for the local network.
-- No cloud AI API is required.
-- The system does not require a cloud database.
-
-Keep the AI server and connected devices on a trusted network. Do not expose the development server directly to the public internet.
-
-👨‍💻 Developer
-
-Developed as a personal engineering project exploring:
-
-- Internet of Things (IoT)
-- Embedded Systems
-- Android Development
-- Local Artificial Intelligence
-- Smart Home Automation
-- Network Communication
-
-HOMEZZZ – Bringing different smart devices together under one application.
-
----
-
-This project is under active development. Contributions, suggestions, and feedback are welcome.
+Built and tested against simulated Ollama, HOMEZZZ and LG TV services. It has not been run on a real board or TV yet, so expect to tweak small things when you first connect them.
