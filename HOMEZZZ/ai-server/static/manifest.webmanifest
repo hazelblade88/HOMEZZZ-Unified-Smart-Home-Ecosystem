@@ -1,0 +1,13 @@
+{
+  "name": "Jarvis Home",
+  "short_name": "Home",
+  "description": "Control your home and TV with a local AI assistant.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e6ece6",
+  "theme_color": "#e6ece6",
+  "icons": [
+    { "src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
