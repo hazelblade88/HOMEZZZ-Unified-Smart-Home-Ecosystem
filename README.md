@@ -1,6 +1,7 @@
 
 
 <h1 align="center">HOMEZZZ – Unified Smart Home Ecosystem</h1>
+<img width="900" height="210" alt="homezzz_logo" src="https://github.com/user-attachments/assets/988ad905-7385-4a99-acb8-12e7478a3243" />
 
 <p align="center">
   One App. Multiple Devices. One Connected Home.
