@@ -1,5 +1,16 @@
 HOMEZZZ – Unified Smart Home Ecosystem
 
+<p align="center">
+  <img src="assets/homezzz-logo.png" width="300" alt="HOMEZZZ Logo">
+</p>
+
+<h1 align="center">HOMEZZZ – Unified Smart Home Ecosystem</h1>
+
+<p align="center">
+  One App. Multiple Devices. One Connected Home.
+</p>
+
+
 One App. Multiple Devices. One Connected Home.
 
 HOMEZZZ is an all-in-one smart home ecosystem designed to bring devices from different brands under a single control platform.
