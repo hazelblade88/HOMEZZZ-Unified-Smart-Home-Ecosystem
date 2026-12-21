@@ -1,7 +1,7 @@
 HOMEZZZ – Unified Smart Home Ecosystem
 
 <p align="center">
-  <img src="assets/homezzz-logo.png" width="300" alt="HOMEZZZ Logo">
+  <img src="HOMEZZZ/assets/homezzz-logo.png" width="300" alt="HOMEZZZ Logo">
 </p>
 
 <h1 align="center">HOMEZZZ – Unified Smart Home Ecosystem</h1>
