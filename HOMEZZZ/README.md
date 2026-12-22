@@ -1,9 +1,9 @@
-# Jarvis Home
+Homezzz
 
 A local AI assistant you open on your phone. It runs on your Windows PC, so nothing leaves your home.
 
 ```
-Phone / any device on your Wi-Fi  -->  Jarvis Home (this PC, port 8080)  -->  Ollama   (the AI, stays on localhost)
+Phone / any device on your Wi-Fi  -->   Home (this PC, port 8080)  -->  Ollama   (the AI, stays on localhost)
                                                                           -->  HOMEZZZ  (your ESP8266 relay board)
                                                                           -->  LG TV    (local webOS control)
 ```
@@ -30,7 +30,7 @@ The board, your phone, the PC running Jarvis Home and the AI all sit on the same
 2. Set `HOME_SSID` and `HOME_PASS` to your router (2.4 GHz only). Upload.
 3. Open the Serial Monitor at 115200. It prints `Router connected. IP: 192.168.x.x`.
 4. In your router, reserve that IP for the board (DHCP reservation) so it never changes.
-5. **AI:** copy `config.env.example` to `config.env`, set `HOMEZZZ_URL=http://192.168.x.x`, restart Jarvis Home.
+5. **AI:** copy `config.env.example` to `config.env`, set `HOMEZZZ_URL=http://192.168.x.x`, restart ai Home.
 6. **Phone app:** rebuild the app from `android-app-changes/` (see its README), connect the phone to the router Wi-Fi, open Settings, type the IP into "Controller address", Save.
 
 Safety net: if the board cannot join the router for 60 s (wrong password, router off) it opens a temporary `Homezzz` hotspot (password `home12345`, address 192.168.4.1) so you can fix it, and turns it off by itself once the router connects. Set `FALLBACK_AP = false` in the sketch for strictly router-only.
